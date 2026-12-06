@@ -1,0 +1,13 @@
+{
+  "name": "retekdijital",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Retek kurumsal web tasarım sitesi",
+  "scripts": {
+    "dev": "node server.mjs",
+    "pages:dev": "npx wrangler pages dev .",
+    "deploy": "npx wrangler pages deploy . --project-name retekdijital",
+    "check": "node --check server.mjs && node --check lib/natro.js && node --check lib/domain-prices.js && node --check functions/api/domain-check.js"
+  }
+}
