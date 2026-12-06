@@ -14,3 +14,11 @@
 
 /api/*
   Cache-Control: no-store
+
+/.well-known/discord
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/well-known/discord
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
