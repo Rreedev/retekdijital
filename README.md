@@ -43,8 +43,8 @@ $env:PORT=4174; node server.mjs
 - GitHub: **https://github.com/Rreedev/retekdijital**
 - Cloudflare Pages projesi: **retekdijital-preview** (Direct Upload)
 - Önizleme: **https://retekdijital-preview.pages.dev**
-- Canlı adres: **https://www.retekdjital.com**
-- Apex: **https://retekdjital.com** → `www` adresine 301 yönlendirir.
+- Canlı adres: **https://retekdjital.com**
+- `www.retekdjital.com` → apex adrese 301 yönlendirir.
 
 Cloudflare Pages ayarları:
 
@@ -63,15 +63,15 @@ Cloudflare Pages ayarları:
 - [x] GitHub deposu oluşturuldu ve kod yüklendi.
 - [x] Cloudflare Pages Function (`/api/domain-check`) yerelde ve deploy paketinde çalışıyor.
 - [x] `retekdijital-preview` Direct Upload projesi yayınlandı.
-- [x] `www.retekdjital.com` Pages projesine custom domain olarak eklendi.
+- [x] `retekdjital.com` ve `www.retekdjital.com` Pages projesine custom domain olarak eklendi.
 - [x] `retekdjital.com` Cloudflare zone’u oluşturuldu ve **active**.
 - [x] `@` ve `www` CNAME kayıtları `retekdijital-preview.pages.dev` adresine eklendi (proxied).
 - [x] Registrar nameserver’ları `cameron.ns.cloudflare.com` / `sasha.ns.cloudflare.com` olarak güncellendi.
-- [x] Apex → `www` Page Rule (301) eklendi.
+- [x] `www` → apex Page Rule (301) eklendi.
+- [x] Apex Pages custom domain doğrulandı ve HTTPS 200.
 - [x] Universal SSL TXT doğrulama kayıtları eklendi.
 - [ ] Cloudflare Workers & Pages GitHub App kurulumu/yetkilendirmesi.
 - [ ] Git entegrasyonlu `retekdijital` Pages projesinin oluşturulması.
-- [ ] Universal SSL sertifikasının `active` duruma geçmesi.
 
 Cloudflare DNS:
 
@@ -79,11 +79,11 @@ Cloudflare DNS:
 - Nameserver’lar: `cameron.ns.cloudflare.com`, `sasha.ns.cloudflare.com`.
 - `@` CNAME → `retekdijital-preview.pages.dev` (proxied).
 - `www` CNAME → `retekdijital-preview.pages.dev` (proxied).
-- Apex → `https://www.retekdjital.com/$1` **Page Rule (301)**.
-- Universal SSL doğrulaması TXT kayıtlarıyla yapılıyor.
+- `www` → `https://retekdjital.com/$1` **Page Rule (301)**.
+- Universal SSL TXT doğrulama kayıtları eklendi.
 - SSL/TLS modu **Full (strict)** olmalıdır.
 
-> ICANN Lookup bazen eski NS’leri önbellekten gösterebilir. Yetkili DNS `cameron` / `sasha` ve zone aktif. `www.retekdjital.com` yayında; apex SSL doğrulaması tamamlanınca apex 301 ile `www` adresine açılacak.
+> ICANN Lookup bazen eski NS’leri önbellekten gösterebilir. Yetkili DNS `cameron` / `sasha` ve zone aktif. Apex `retekdjital.com` doğrudan yayında; `www` adresi apex’e 301 yönlendiriyor.
 
 Cloudflare ortamını yerelde denemek için:
 
