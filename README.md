@@ -43,7 +43,7 @@ $env:PORT=4174; node server.mjs
 - GitHub: **https://github.com/Rreedev/retekdijital**
 - Cloudflare Pages projesi: **retekdijital-preview** (Direct Upload)
 - Önizleme: **https://retekdijital-preview.pages.dev**
-- Canlı adres: **https://retekdijital.com** (DNS bekliyor)
+- Canlı adres: **https://retekdjital.com** (DNS bekliyor)
 
 Cloudflare Pages ayarları:
 
@@ -62,25 +62,25 @@ Cloudflare Pages ayarları:
 - [x] GitHub deposu oluşturuldu ve kod yüklendi.
 - [x] Cloudflare Pages Function (`/api/domain-check`) yerelde ve deploy paketinde çalışıyor.
 - [x] `retekdijital-preview` Direct Upload projesi yayınlandı.
-- [x] `retekdijital.com` ve `www.retekdijital.com` projeye custom domain olarak eklendi.
-- [x] `retekdijital.com` Cloudflare zone’u oluşturuldu (pending).
+- [x] `retekdjital.com` ve `www.retekdjital.com` projeye custom domain olarak eklendi.
+- [x] `retekdjital.com` Cloudflare zone’u oluşturuldu (pending).
 - [x] `@` ve `www` CNAME kayıtları `retekdijital-preview.pages.dev` adresine eklendi (proxied).
-- [ ] Registrar panelinde nameserver’ların `karina.ns.cloudflare.com` ve `venkat.ns.cloudflare.com` olarak güncellenmesi.
+- [ ] Registrar panelinde nameserver’ların `cameron.ns.cloudflare.com` ve `sasha.ns.cloudflare.com` olarak güncellenmesi.
 - [ ] Cloudflare Workers & Pages GitHub App kurulumu/yetkilendirmesi.
 - [ ] Git entegrasyonlu `retekdijital` Pages projesinin oluşturulması.
 - [ ] SSL sertifikasının otomatik verilmesi ve `www` → apex yönlendirmesi.
 
 Cloudflare DNS:
 
-- Zone: `retekdijital.com` (Cloudflare, **pending**).
-- Nameserver’lar: `karina.ns.cloudflare.com`, `venkat.ns.cloudflare.com`.
+- Zone: `retekdjital.com` (Cloudflare, **pending**).
+- Nameserver’lar: `cameron.ns.cloudflare.com`, `sasha.ns.cloudflare.com`.
 - `@` CNAME → `retekdijital-preview.pages.dev` (proxied).
 - `www` CNAME → `retekdijital-preview.pages.dev` (proxied).
 - `www` → apex yönlendirmesi için Cloudflare **Redirect Rules** kullanılır; Pages `_redirects` dosyası yalnızca göreli yolları kabul eder.
 - SSL/TLS modu **Full (strict)** olmalıdır.
 - Alan adının registrar panelindeki nameserver’ları yukarıdaki Cloudflare NS’lerine yönlendirilmelidir.
 
-> `retekdijital.com` hâlâ `NXDOMAIN` ve RDAP 404 döndürüyor. Zone Cloudflare’de oluşturuldu ancak domain registrar tarafında Cloudflare nameserver’larına yönlendirilmemiş veya kayıt tamamlanmamış görünüyor. Registrar panelinde nameserver değişikliği yapılmadan alan adı yayına girmez.
+> `retekdjital.com` ICANN/Verisign’da kayıtlı ve aktif. Ancak registrar’daki mevcut NS’ler (`karina` / `venkat`) silinen yanlış zone’a işaret ediyor. Yeni doğru zone’un NS’leri `cameron.ns.cloudflare.com` ve `sasha.ns.cloudflare.com`; registrar panelinde bunlar kaydedilmeden alan adı çözülmez.
 
 Cloudflare ortamını yerelde denemek için:
 
