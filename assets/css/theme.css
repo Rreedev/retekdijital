@@ -746,7 +746,7 @@ body.menu-open .site-header {
 .refs { background: var(--bg); }
 .refs__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-top: clamp(28px, 4vw, 48px);
 }
@@ -1373,9 +1373,14 @@ body.menu-open .site-header {
 .nav { gap: 20px; }
 .nav a { font-size: 12px; }
 
+@media (max-width: 1100px) {
+  .refs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 900px) {
-  .refs__grid { grid-template-columns: 1fr; }
   .analyze-cta__inner { grid-template-columns: 1fr; align-items: start; }
+}
+@media (max-width: 700px) {
+  .refs__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .analyze-cta__form { flex-direction: column; }
