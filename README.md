@@ -37,9 +37,9 @@ $env:PORT=4174; node server.mjs
 ## Yayın — Cloudflare Pages + GitHub
 
 - GitHub: **https://github.com/Rreedev/retekdijital**
-- Cloudflare Pages projesi: **retekdijital**
-- Canlı adres: **https://retekdijital.com**
-- Cloudflare önizleme adresi: **https://retekdijital.pages.dev**
+- Cloudflare Pages projesi: **retekdijital-preview** (Direct Upload)
+- Önizleme: **https://retekdijital-preview.pages.dev**
+- Canlı adres: **https://retekdijital.com** (DNS bekliyor)
 
 Cloudflare Pages ayarları:
 
@@ -53,6 +53,17 @@ Cloudflare Pages ayarları:
 | Build output directory | `.` |
 | Functions directory | `functions` (otomatik) |
 
+### Kurulum durumu
+
+- [x] GitHub deposu oluşturuldu ve kod yüklendi.
+- [x] Cloudflare Pages Function (`/api/domain-check`) yerelde ve deploy paketinde çalışıyor.
+- [x] `retekdijital-preview` Direct Upload projesi yayınlandı.
+- [x] `retekdijital.com` ve `www.retekdijital.com` projeye custom domain olarak eklendi.
+- [ ] Cloudflare Workers & Pages GitHub App kurulumu/yetkilendirmesi.
+- [ ] Git entegrasyonlu `retekdijital` Pages projesinin oluşturulması.
+- [ ] `retekdijital.com` zone’unun Cloudflare hesabına eklenmesi ve nameserver’ların registrar’da güncellenmesi.
+- [ ] SSL sertifikasının otomatik verilmesi ve `www` → apex yönlendirmesi.
+
 Cloudflare DNS:
 
 - `retekdijital.com` ve `www.retekdijital.com`, Pages projesinde **Custom domains** olarak eklenir.
@@ -61,7 +72,7 @@ Cloudflare DNS:
 - SSL/TLS modu **Full (strict)** olmalıdır.
 - Alan adının registrar panelindeki nameserver’ları Cloudflare’e yönlendirilmiş olmalıdır.
 
-> `retekdijital.com` kontrol sırasında `NXDOMAIN` döndürüyordu. Domain yeni alındıysa kayıt/nameserver yayılımının tamamlanması gerekir.
+> `retekdijital.com` kontrol sırasında `NXDOMAIN` ve RDAP 404 döndürüyordu. Domain yeni alındıysa kayıt/nameserver yayılımının tamamlanması gerekir. Ayrıca domain, mevcut Cloudflare hesabında zone olarak görünmüyor.
 
 Cloudflare ortamını yerelde denemek için:
 
