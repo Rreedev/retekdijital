@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://retekdjital.com/sitemap.xml
+Sitemap: https://www.retekdjital.com/sitemap.xml
