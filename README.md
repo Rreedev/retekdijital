@@ -104,7 +104,7 @@ Yerel fonksiyonlar `.dev.vars` dosyasındaki `ADMIN_PASSWORD`, `ADMIN_SESSION_SE
 - API: `POST /api/analyze`
 - Deterministik kontroller: title, meta, H1/H2, canonical, schema, sitemap, HTTPS/HSTS, görsel alt metinleri, AI tarayıcı erişimi, `llms.txt`, E-E-A-T ve içerik derinliği.
 - DeepSeek: `DEEPSEEK_API_KEY` tanımlıysa yorum ve öncelik listesi üretir; anahtar tarayıcıya gitmez.
-- Güvenlik: IP başına saatte 3 / günde 10 analiz, günlük global 100 analiz, 12 saat sonuç önbelleği, honeypot, aynı origin kontrolü, URL/SSRF doğrulaması ve 320 KB HTML limiti.
+- Güvenlik: IP başına saatte 2 / günde 5 analiz, saatte global 20 ve günde 50 analiz, 12 saat sonuç önbelleği, aynı URL için kilit, honeypot, aynı origin kontrolü, URL/SSRF doğrulaması ve 320 KB HTML limiti. Önbellekten dönen sonuçlar kotayı tüketmez.
 
 DeepSeek anahtarını eklemek için:
 

@@ -39,7 +39,28 @@ export async function onRequestPost({ request, env }) {
 
   const ip = getClientIP(request);
   const kv = env.RETEK_CONTENT;
-  const perHour = await rateLimit(kv, "analyze:hour:" + ip, 3, 3600);
+
+  /* Cached results are free: return them before spending rate-limit budget
+     or a DeepSeek call. */
+  let cacheKey = "";
+  let lockKey = "";
+  if (kv) {
+    try {
+      const digest = hex(await sha256(url.toLowerCase()));
+      cacheKey = "analysis:" + digest;
+      lockKey = "analysis-lock:" + digest;
+      const cached = await kv.get(cacheKey, "json");
+      if (cached && cached.ok) {
+        return json({ ...cached, cached: true }, 200, { "Cache-Control": "no-store" });
+      }
+    } catch {
+      cacheKey = "";
+      lockKey = "";
+    }
+  }
+
+  /* Only uncached analyses consume the protected DeepSeek budget. */
+  const perHour = await rateLimit(kv, "analyze:hour:" + ip, 2, 3600);
   if (!perHour.allowed) {
     return json(
       { ok: false, error: "Saatlik analiz limitine ulaştınız. Lütfen daha sonra tekrar deneyin.", retryAfter: perHour.reset },
@@ -47,7 +68,7 @@ export async function onRequestPost({ request, env }) {
       { "Retry-After": String(perHour.reset) }
     );
   }
-  const perDay = await rateLimit(kv, "analyze:day:" + ip, 10, 86400);
+  const perDay = await rateLimit(kv, "analyze:day:" + ip, 5, 86400);
   if (!perDay.allowed) {
     return json(
       { ok: false, error: "Günlük analiz limitine ulaştınız.", retryAfter: perDay.reset },
@@ -55,28 +76,50 @@ export async function onRequestPost({ request, env }) {
       { "Retry-After": String(perDay.reset) }
     );
   }
-  const global = await rateLimit(kv, "analyze:global:day", 100, 86400);
-  if (!global.allowed) {
+  const globalHour = await rateLimit(kv, "analyze:global:hour", 20, 3600);
+  if (!globalHour.allowed) {
+    return json(
+      { ok: false, error: "Analiz servisi şu an yoğun. Lütfen biraz sonra tekrar deneyin.", retryAfter: globalHour.reset },
+      429,
+      { "Retry-After": String(globalHour.reset) }
+    );
+  }
+  const globalDay = await rateLimit(kv, "analyze:global:day", 50, 86400);
+  if (!globalDay.allowed) {
     return json(
       { ok: false, error: "Analiz servisi bugünlük doldu. Yarın tekrar deneyin." },
       429
     );
   }
 
-  let cacheKey = "";
-  if (kv) {
+  if (kv && lockKey) {
     try {
-      cacheKey = "analysis:" + hex(await sha256(url.toLowerCase()));
-      const cached = await kv.get(cacheKey, "json");
-      if (cached && cached.ok) {
-        return json({ ...cached, cached: true }, 200, { "Cache-Control": "no-store" });
+      const locked = await kv.get(lockKey);
+      if (locked) {
+        return json(
+          { ok: false, error: "Bu site için analiz devam ediyor. Birkaç saniye sonra tekrar deneyin." },
+          429
+        );
       }
+      await kv.put(lockKey, "1", { expirationTtl: 60 });
     } catch {
-      cacheKey = "";
+      // A lock failure must not block the analysis.
     }
   }
 
-  const result = await analyseSite(url, env);
+  let result;
+  try {
+    result = await analyseSite(url, env);
+  } finally {
+    if (kv && lockKey) {
+      try {
+        await kv.delete(lockKey);
+      } catch {
+        // Ignore lock cleanup errors.
+      }
+    }
+  }
+
   if (result.ok && kv && cacheKey) {
     try {
       await kv.put(cacheKey, JSON.stringify(result), { expirationTtl: 12 * 60 * 60 });
