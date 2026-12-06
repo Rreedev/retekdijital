@@ -1,3 +1,7 @@
 name = "retekdijital"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "RETEK_CONTENT"
+id = "fc0305fd9441434ba21e48a71ed304bb"

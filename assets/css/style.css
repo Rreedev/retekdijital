@@ -964,10 +964,17 @@ body.menu-open .mobile-menu {
 .ticker__track {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 0;
   width: max-content;
   white-space: nowrap;
   will-change: transform;
+}
+.ticker__group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex: none;
+  padding-right: 28px;
 }
 .ticker__track span {
   font-size: 12px;

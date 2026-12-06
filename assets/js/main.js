@@ -395,6 +395,7 @@
     var domainMeta = $("#domainMeta");
     var domainBadge = $("#domainBadge");
     var domainNatro = $("#domainNatro");
+    var domainSuggestions = $("#domainSuggestions");
     var domainSkip = $("#domainSkip");
     var domainRequest = null;
     var domainState = {
@@ -455,11 +456,37 @@
       if (domainCheckBtn) domainCheckBtn.disabled = loading || Boolean(domainSkip && domainSkip.checked);
     }
 
+    function cleanDomainInput(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, "")
+        .replace(/^www\./, "")
+        .split(/[/?#]/)[0]
+        .replace(/\.+$/, "");
+    }
+
     function normalizeDomain(value) {
-      var clean = String(value || "").trim().toLowerCase();
-      clean = clean.replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#]/)[0].replace(/\.+$/, "");
+      var clean = cleanDomainInput(value);
       if (clean && clean.indexOf(".") === -1) clean += ".com";
       return clean;
+    }
+
+    function baseDomainName(value) {
+      return cleanDomainInput(value)
+        .split(".")[0]
+        .replace(/[^a-z0-9-]/g, "");
+    }
+
+    function hasDomainTld(value) {
+      var clean = cleanDomainInput(value);
+      return clean.indexOf(".") > 0 && clean.split(".").pop().length >= 2;
+    }
+
+    function clearDomainSuggestions() {
+      if (!domainSuggestions) return;
+      domainSuggestions.hidden = true;
+      domainSuggestions.innerHTML = "";
     }
 
     function resetDomainToDefault() {
@@ -471,9 +498,11 @@
       domainState.classic = true;
       domainState.natro = null;
       if (domainMeta) domainMeta.hidden = true;
+      clearDomainSuggestions();
     }
 
     function applyDomainResult(data) {
+      clearDomainSuggestions();
       domainState.name = data.domain;
       domainState.classic = Boolean(data.classic);
       domainState.natro = data.natro;
@@ -481,15 +510,16 @@
 
       if (domainMeta) domainMeta.hidden = false;
       if (domainBadge) {
-        domainBadge.textContent = data.classic
-          ? "Klasik .com"
-          : (data.tld ? data.tld + " · Natro + %40" : "Natro + %40");
+        domainBadge.textContent = data.available === false
+          ? "Alınmış"
+          : data.available === true
+            ? "Müsait"
+            : "Kontrol edildi";
       }
       if (domainNatro) {
-        var cost = data.natro && Number.isFinite(data.natro.try)
-          ? "Natro maliyeti " + new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(data.natro.try) + " ₺"
-          : "Natro maliyeti alınamadı";
-        domainNatro.textContent = data.classic ? cost + " · klasik .com fiyatı" : cost + " + %40 kâr";
+        domainNatro.textContent = data.tld
+          ? "." + data.tld + (data.available === false ? " · başka bir uzantı deneyin" : " · yıllık " + fmt(data.sellPrice))
+          : "";
       }
 
       if (data.available === false) {
@@ -504,7 +534,7 @@
         domainState.price = 0;
         domainState.display = "—";
         domainState.label = data.domain;
-        setDomainStatus("error", "<strong>" + escapeHtml(data.domain) + "</strong> için Natro fiyatı alınamadı. Özel teklif için bize yazın.");
+        setDomainStatus("error", "<strong>" + escapeHtml(data.domain) + "</strong> için özel teklif gerekiyor. Bize yazın.");
         return;
       }
 
@@ -513,14 +543,69 @@
       domainState.label = data.domain;
       var availableNote = data.available === true ? "müsait" : "müsaitlik doğrulanamadı";
       setDomainStatus("ok",
-        "<strong>" + escapeHtml(data.domain) + "</strong> " + availableNote + " · yıllık <em>" + fmt(data.sellPrice) + "</em>" +
-        (data.classic ? " · klasik .com fiyatı korundu." : " · Natro maliyeti + %40 kâr.")
+        "<strong>" + escapeHtml(data.domain) + "</strong> " + availableNote + " · yıllık <em>" + fmt(data.sellPrice) + "</em>"
       );
+    }
+
+    function suggestDomainOptions() {
+      var base = baseDomainName(domainNameInput.value);
+      if (!base || base.length < 2) {
+        setDomainStatus("error", "Önce bir isim yazın. Örnek: <strong>leosandjital</strong>");
+        domainNameInput.focus();
+        return;
+      }
+      if (domainRequest && domainRequest.abort) domainRequest.abort();
+      domainRequest = typeof AbortController !== "undefined" ? new AbortController() : null;
+      setDomainLoading(true);
+      clearDomainSuggestions();
+      setDomainStatus("loading", "<strong>" + escapeHtml(base) + "</strong> için uzantılar kontrol ediliyor…");
+      fetch("/api/domain-suggest?name=" + encodeURIComponent(base), domainRequest ? { signal: domainRequest.signal } : undefined)
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || !data.ok) {
+            setDomainStatus("error", escapeHtml(data && data.error ? data.error : "Öneriler alınamadı."));
+            return;
+          }
+          var availableCount = 0;
+          var html = data.suggestions.map(function (item) {
+            var taken = item.available === false;
+            if (!taken) availableCount += 1;
+            var price = Number.isFinite(item.sellPrice) ? fmt(item.sellPrice) : "Özel teklif";
+            var state = taken ? "Alınmış" : item.available === true ? "Müsait" : "Kontrol et";
+            return '<button type="button" class="domain-chip' + (taken ? " is-taken" : "") + '" data-domain="' + escapeHtml(item.domain) + '"' + (taken ? " disabled" : "") + '>' +
+              '<span>.' + escapeHtml(item.tld) + '</span><strong>' + price + '</strong><small>' + state + '</small></button>';
+          }).join("");
+          if (domainSuggestions) {
+            domainSuggestions.innerHTML = html;
+            domainSuggestions.hidden = false;
+          }
+          setDomainStatus(
+            availableCount ? "ok" : "taken",
+            availableCount
+              ? "<strong>" + escapeHtml(base) + "</strong> için bir uzantı seçin. Fiyatlar yıllıktır."
+              : "<strong>" + escapeHtml(base) + "</strong> için önerilen uzantılar alınmış. Farklı bir isim deneyin."
+          );
+        })
+        .catch(function (error) {
+          if (error && error.name === "AbortError") return;
+          setDomainStatus("error", "Alan adı önerileri şu an alınamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+        })
+        .then(function () {
+          setDomainLoading(false);
+          domainRequest = null;
+        });
     }
 
     function checkDomain() {
       if (!domainNameInput || !domainCheckBtn) return;
       if (domainSkip && domainSkip.checked) return;
+      if (!hasDomainTld(domainNameInput.value)) {
+        suggestDomainOptions();
+        return;
+      }
       var domain = normalizeDomain(domainNameInput.value);
       if (!domain) {
         setDomainStatus("error", "Önce bir alan adı yazın. Örnek: <strong>firmaadi.com</strong>");
@@ -536,7 +621,8 @@
       if (domainRequest && domainRequest.abort) domainRequest.abort();
       domainRequest = typeof AbortController !== "undefined" ? new AbortController() : null;
       setDomainLoading(true);
-      setDomainStatus("loading", "<strong>" + escapeHtml(domain) + "</strong> Natro’da kontrol ediliyor…");
+      clearDomainSuggestions();
+      setDomainStatus("loading", "<strong>" + escapeHtml(domain) + "</strong> kontrol ediliyor…");
       fetch("/api/domain-check?domain=" + encodeURIComponent(domain), domainRequest ? { signal: domainRequest.signal } : undefined)
         .then(function (response) {
           if (!response.ok) throw new Error("HTTP " + response.status);
@@ -552,7 +638,7 @@
         })
         .catch(function (error) {
           if (error && error.name === "AbortError") return;
-          setDomainStatus("error", "Natro kontrolü şu an yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+          setDomainStatus("error", "Alan adı kontrolü şu an yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
         })
         .then(function () {
           setDomainLoading(false);
@@ -567,6 +653,7 @@
       if (domainCheckBtn) domainCheckBtn.disabled = enabled;
       if (enabled) {
         if (domainRequest && domainRequest.abort) domainRequest.abort();
+        clearDomainSuggestions();
         if (domainMeta) domainMeta.hidden = true;
         setDomainStatus("idle", "Mevcut alan adınızı kullanıyorsunuz; alan adı bedeli toplama eklenmedi.");
       } else if (domainState.name) {
@@ -575,7 +662,7 @@
           "<strong>" + escapeHtml(domainState.name) + "</strong> için <em>" + domainState.display + "</em> yıllık fiyat geçerli.");
       } else {
         resetDomainToDefault();
-        setDomainStatus("idle", "Alan adını yazın; Natro’daki güncel fiyatı kontrol edip size net yıllık fiyatı gösterelim.");
+        setDomainStatus("idle", "Alan adını yazın; müsaitliği ve yıllık fiyatı hemen gösterelim.");
       }
     }
 
@@ -584,8 +671,10 @@
         if (domainSkip && domainSkip.checked) return;
         if (domainState.name && normalizeDomain(domainNameInput.value) !== domainState.name) {
           resetDomainToDefault();
-          setDomainStatus("idle", "Yeni alan adı için <strong>Fiyatı kontrol et</strong>’e basın. Varsayılan .com fiyatı 750 ₺.");
+          setDomainStatus("idle", "Yeni alan adı için <strong>Fiyatı kontrol et</strong>’e basın.");
           updateConfig();
+        } else if (!domainState.name && domainNameInput.value.trim()) {
+          clearDomainSuggestions();
         }
       });
       domainNameInput.addEventListener("keydown", function (e) {
@@ -596,6 +685,16 @@
       });
     }
     if (domainCheckBtn) domainCheckBtn.addEventListener("click", checkDomain);
+    if (domainSuggestions) {
+      domainSuggestions.addEventListener("click", function (event) {
+        var chip = event.target.closest ? event.target.closest(".domain-chip") : null;
+        if (!chip || chip.disabled) return;
+        var domain = chip.getAttribute("data-domain");
+        if (!domain) return;
+        domainNameInput.value = domain;
+        checkDomain();
+      });
+    }
     if (domainSkip) {
       domainSkip.addEventListener("change", function () {
         setDomainSkip(domainSkip.checked);

@@ -1,7 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { checkDomain } from "./lib/natro.js";
+import { checkDomain, suggestDomains } from "./lib/natro.js";
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 4173);
@@ -29,6 +29,26 @@ const server = http.createServer(async (req, res) => {
   } catch {
     res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Geçersiz istek");
+    return;
+  }
+
+  if (pathname === "/api/domain-suggest") {
+    const query = new URL(req.url, "http://localhost").searchParams;
+    const name = query.get("name") || "";
+    try {
+      const data = await suggestDomains(name);
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+      res.end(JSON.stringify(data));
+    } catch {
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+      res.end(JSON.stringify({ ok: false, error: "Alan adı önerileri şu an alınamadı." }));
+    }
     return;
   }
 

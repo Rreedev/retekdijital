@@ -235,19 +235,60 @@
   /* -------------------------------------------------------
      Ticker
      ------------------------------------------------------- */
-  var tickerTrack = $(".ticker__track");
-  if (tickerTrack) {
-    gsap.set(tickerTrack, { xPercent: 0 });
-    var tickerTween = gsap.to(tickerTrack, { xPercent: -50, repeat: -1, duration: 34, ease: "none" });
+  var tickerTrack = $("#tickerTrack");
+  var tickerGroup = $("#tickerGroup");
+  if (tickerTrack && tickerGroup) {
+    var tickerTween = null;
+    var tickerGroupW = 0;
+    var tickerVisible = true;
+    var tickerResizeTimer = null;
     var tickerWrap = tickerTrack.closest(".ticker");
+
+    var buildTicker = function () {
+      if (tickerTween) {
+        tickerTween.kill();
+        tickerTween = null;
+      }
+      $$(".ticker__group", tickerTrack).forEach(function (group, index) {
+        if (index > 0) group.remove();
+      });
+      tickerGroupW = tickerGroup.getBoundingClientRect().width;
+      if (!tickerGroupW) return;
+
+      var copies = Math.ceil((window.innerWidth + tickerGroupW) / tickerGroupW) + 1;
+      for (var i = 1; i < copies; i += 1) {
+        var clone = tickerGroup.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.setAttribute("aria-hidden", "true");
+        tickerTrack.appendChild(clone);
+      }
+
+      gsap.set(tickerTrack, { x: 0 });
+      tickerTween = gsap.to(tickerTrack, {
+        x: -tickerGroupW,
+        duration: Math.max(16, tickerGroupW / 50),
+        repeat: -1,
+        ease: "none"
+      });
+      if (!tickerVisible) tickerTween.pause();
+    };
+
     if (tickerWrap && "IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) tickerTween.play();
+        tickerVisible = entries[0].isIntersecting;
+        if (tickerTween) {
+          if (tickerVisible) tickerTween.play();
           else tickerTween.pause();
-        });
+        }
       }, { threshold: 0 }).observe(tickerWrap);
     }
+
+    buildTicker();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(buildTicker);
+    window.addEventListener("resize", function () {
+      window.clearTimeout(tickerResizeTimer);
+      tickerResizeTimer = window.setTimeout(buildTicker, 180);
+    });
   }
 
   /* -------------------------------------------------------

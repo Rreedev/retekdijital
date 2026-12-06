@@ -13,7 +13,11 @@ Retek için hazırlanmış, iki sayfalık kurumsal web sitesi. GSAP + ScrollTrig
 - **Faydalar:** Kesintisiz akan yatay kart şeridi. Kendiliğinden döner; sayfa kaydırıldığında hız ve eğim (skew) kaydırma hızına tepki verir. Duraklatma düğmesi vardır.
 - **Neden Retek:** Kaydırdıkça değişen, tam ekran pinlenmiş beş özellik sahnesi (Hız, panel, mobil, SSL, destek). Arka plandaki dev “HIZ” kelimesi kaldırıldı.
 - **Paketler:** Paketler solda; bir paketin üzerine gelindiğinde sağdaki koyu panelde açıklama ve kapsam açılır.
-- **Paketini kendin yap:** Site türü, sayfa sayısı, ekstralar ve alan adı seçimleriyle canlı fiyat hesabı. Alan adı paketlere dahil değildir; Natro’daki güncel maliyet üzerine %40 kâr eklenir. Klasik `.com` 750 ₺’dir.
+- **Paketini kendin yap:** Site türü, sayfa sayısı, ekstralar ve alan adı seçimleriyle canlı fiyat hesabı. Alan adı paketlere dahil değildir. Uzantısız yazımda `.com`, `.com.tr`, `.tr`, `.net` fiyatlarıyla önerilir; maliyet/orijinal fiyat gösterilmez. Klasik `.com` 750 ₺’dir.
+- **Referanslar:** `rree.site` ve `senparke.com.tr` için görselli, düzenlenebilir referans kartları.
+- **Ücretsiz SEO & GEO analizi:** `/analiz` sayfası; teknik SEO ve GEO sinyallerini puanlar, DeepSeek yorumunu sunucu tarafında ekler.
+- **Yönetici paneli:** `/admin` üzerinden referanslar ve seçili metinler düzenlenir; içerik Cloudflare KV’de saklanır.
+- **Logo:** Yüklenen RETEK logosundan üretilen açık/koyu wordmark ve “illüzyon R” filigranı.
 - **Süreç:** Kaydırdıkça ilerleyen dört adımlı zaman çizelgesi.
 - **İkonlar:** Tutarlı, yüksek kaliteli Lucide çizgi ikon seti.
 - **Tipografi:** EGSU’nun kullandığı **Syne** (başlıklar) + **Manrope** (metin). Serif/italik başlık kullanılmıyor.
@@ -80,27 +84,74 @@ Cloudflare ortamını yerelde denemek için:
 npm run pages:dev
 ```
 
+Yerel fonksiyonlar `.dev.vars` dosyasındaki `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` ve varsa `DEEPSEEK_API_KEY` değerlerini kullanır. `.dev.vars` git’e eklenmez.
+
+### Yönetici paneli
+
+- Adres: `/admin`
+- Şifre: Cloudflare secret `ADMIN_PASSWORD` (repoda tutulmaz).
+- Oturum: HMAC imzalı, `HttpOnly`, `SameSite=Strict` çerez; 8 saat.
+- Giriş denemesi: IP başına 15 dakikada 5.
+- İçerik: `RETEK_CONTENT` KV namespace’i, `site:content` anahtarı.
+
+### SEO & GEO analizi
+
+- Adres: `/analiz`
+- API: `POST /api/analyze`
+- Deterministik kontroller: title, meta, H1/H2, canonical, schema, sitemap, HTTPS/HSTS, görsel alt metinleri, AI tarayıcı erişimi, `llms.txt`, E-E-A-T ve içerik derinliği.
+- DeepSeek: `DEEPSEEK_API_KEY` tanımlıysa yorum ve öncelik listesi üretir; anahtar tarayıcıya gitmez.
+- Güvenlik: IP başına saatte 3 / günde 10 analiz, günlük global 100 analiz, 12 saat sonuç önbelleği, honeypot, aynı origin kontrolü, URL/SSRF doğrulaması ve 320 KB HTML limiti.
+
+DeepSeek anahtarını eklemek için:
+
+```bash
+npx wrangler pages secret put DEEPSEEK_API_KEY --project-name retekdijital-preview
+```
+
+Site kendi SEO/GEO puanını yerelde ölçmek için:
+
+```bash
+node scripts/analyze-local.mjs http://127.0.0.1:4173/
+```
+
 ## Yapı
 
 ```text
 retekdijital/
 ├─ index.html
 ├─ hakkinda.html
+├─ analiz.html             # SEO & GEO analiz sayfası
+├─ admin.html              # yönetici paneli
 ├─ server.mjs              # yerel Node sunucusu
 ├─ functions/
-│  └─ api/domain-check.js  # Cloudflare Pages Function
+│  ├─ api/domain-check.js
+│  ├─ api/domain-suggest.js
+│  ├─ api/content.js
+│  ├─ api/analyze.js
+│  └─ api/admin/*.js       # login, logout, session, content
 ├─ lib/
-│  ├─ natro.js             # ortak Natro fiyat/müsaitlik mantığı
-│  └─ domain-prices.js     # Natro fiyat tablosu (yedek)
+│  ├─ natro.js             # Natro fiyat/müsaitlik + TLD önerisi
+│  ├─ domain-prices.js     # Natro fiyat tablosu (yedek)
+│  ├─ analyze.js           # SEO/GEO motoru
+│  ├─ http.js              # oturum/yanıt yardımcıları
+│  ├─ rate-limit.js        # KV tabanlı kota
+│  ├─ content.js           # KV içerik deposu
+│  └─ content-defaults.js
+├─ scripts/analyze-local.mjs
 ├─ assets/
 │  ├─ css/style.css
 │  ├─ css/theme.css
+│  ├─ css/admin.css
 │  ├─ js/main.js
 │  ├─ js/motion.js
+│  ├─ js/content.js
+│  ├─ js/analyzer.js
+│  ├─ js/admin.js
 │  ├─ vendor/gsap.min.js
 │  ├─ vendor/ScrollTrigger.min.js
 │  ├─ vendor/lenis.min.js
-│  └─ img/og.png
+│  └─ img/ (logo, R filigranı, referans görselleri, og.png)
+├─ llms.txt
 ├─ _headers
 ├─ _redirects
 ├─ robots.txt
