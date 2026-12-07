@@ -400,8 +400,8 @@
     var domainRequest = null;
     var domainState = {
       name: "",
-      price: 750,
-      display: "750 ₺",
+      price: 860,
+      display: "860 ₺",
       label: ".com (varsayılan)",
       status: "default",
       classic: true,
@@ -491,8 +491,8 @@
 
     function resetDomainToDefault() {
       domainState.name = "";
-      domainState.price = 750;
-      domainState.display = "750 ₺";
+      domainState.price = 860;
+      domainState.display = "860 ₺";
       domainState.label = ".com (varsayılan)";
       domainState.status = "default";
       domainState.classic = true;

@@ -13,7 +13,7 @@ Retek için hazırlanmış, iki sayfalık kurumsal web sitesi. GSAP + ScrollTrig
 - **Faydalar:** Kesintisiz akan yatay kart şeridi. Kendiliğinden döner; sayfa kaydırıldığında hız ve eğim (skew) kaydırma hızına tepki verir. Duraklatma düğmesi vardır.
 - **Neden Retek:** Kaydırdıkça değişen, tam ekran pinlenmiş beş özellik sahnesi (Hız, panel, mobil, SSL, destek). Arka plandaki dev “HIZ” kelimesi kaldırıldı.
 - **Paketler:** Paketler solda; bir paketin üzerine gelindiğinde sağdaki koyu panelde açıklama ve kapsam açılır.
-- **Paketini kendin yap:** Site türü, sayfa sayısı, ekstralar ve alan adı seçimleriyle canlı fiyat hesabı. Alan adı paketlere dahil değildir. Uzantısız yazımda `.com`, `.com.tr`, `.tr`, `.net` fiyatlarıyla önerilir; maliyet/orijinal fiyat gösterilmez. Klasik `.com` 750 ₺’dir.
+- **Paketini kendin yap:** Site türü, sayfa sayısı, ekstralar ve alan adı seçimleriyle canlı fiyat hesabı. Alan adı paketlere dahil değildir. Uzantısız yazımda `.com`, `.com.tr`, `.tr`, `.net` fiyatlarıyla önerilir; maliyet/orijinal fiyat gösterilmez. Klasik `.com` 860 ₺’dir.
 - **Referanslar:** `rree.site`, `senparke.com.tr`, `matekgrup.com` ve `senparke.com.tr/tahasenyapi/` için görselli, düzenlenebilir referans kartları.
 - **Ücretsiz SEO & GEO analizi:** `/analiz` sayfası; teknik SEO ve GEO sinyallerini puanlar, DeepSeek yorumunu sunucu tarafında ekler.
 - **Yönetici paneli:** `/admin` üzerinden referanslar ve seçili metinler düzenlenir; içerik Cloudflare KV’de saklanır.
