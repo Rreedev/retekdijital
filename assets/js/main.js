@@ -916,6 +916,35 @@
   });
 
   /* -------------------------------------------------------
+     Instagram tab: entrance prompt, retires at benefits
+     ------------------------------------------------------- */
+  var igFloat = $("#igFloat");
+  var benefits = $("#faydalar");
+  if (igFloat && benefits) {
+    var igRetired = false;
+    var retireInstagram = function () {
+      if (igRetired) return;
+      igRetired = true;
+      igFloat.classList.add("is-hidden");
+      igFloat.setAttribute("aria-hidden", "true");
+      igFloat.setAttribute("tabindex", "-1");
+      window.removeEventListener("scroll", onIgScroll);
+    };
+    var onIgScroll = function () {
+      if (benefits.getBoundingClientRect().top < window.innerHeight * 0.9) retireInstagram();
+    };
+    window.addEventListener("scroll", onIgScroll, { passive: true });
+    onIgScroll();
+
+    if ("IntersectionObserver" in window) {
+      var igObserver = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) retireInstagram();
+      }, { threshold: 0.05, rootMargin: "0px 0px -8% 0px" });
+      igObserver.observe(benefits);
+    }
+  }
+
+  /* -------------------------------------------------------
      Nav scrollspy
      ------------------------------------------------------- */
   var navLinks = $$(".nav a[href^='#']");
