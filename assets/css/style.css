@@ -175,9 +175,16 @@ em, i { font-style: normal; }
   align-items: end;
   margin-bottom: clamp(44px, 6vw, 76px);
 }
+.section-head > *,
+.benefits__head > *,
+.config__head > *,
+.process-head > * { min-width: 0; }
 .section-head .label { margin-bottom: 22px; }
 .section-head .h2 { max-width: 760px; }
-.section-head .lead { padding-bottom: 8px; }
+.section-head .lead { max-width: 100%; padding-bottom: 8px; }
+.h2,
+.h2 .w,
+.h2 .w > span { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 
 /* Buttons */
 .btn {
@@ -322,7 +329,7 @@ em, i { font-style: normal; }
 .site-header {
   position: fixed;
   top: 0; left: 0;
-  width: 100vw;
+  width: 100%;
   z-index: 120;
   color: var(--bg);
   background: transparent;
@@ -415,7 +422,7 @@ body.menu-open .site-header {
   display: none;
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   z-index: 110;
   background: var(--ink);
   color: var(--bg);
@@ -467,6 +474,7 @@ body.menu-open .mobile-menu {
 
 .hero {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   background: var(--ink);
   color: var(--bg);
@@ -1073,6 +1081,7 @@ body.menu-open .mobile-menu {
 
 .rail {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   align-items: center;
@@ -1217,6 +1226,7 @@ body.menu-open .mobile-menu {
 .reel__sticky {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100svh;
   overflow: hidden;
   display: flex;
@@ -1818,6 +1828,7 @@ body.menu-open .mobile-menu {
 .process-sticky {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100svh;
   display: flex;
   align-items: center;
@@ -2126,15 +2137,17 @@ body.menu-open .mobile-menu {
 .footer__word em { font-style: normal; color: var(--accent); }
 .footer__bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 6px 20px;
   padding-top: 22px;
   border-top: 1px solid var(--line-light);
   font-size: 10.5px;
   letter-spacing: 0.02em;
   color: rgba(255, 255, 255, 0.4);
 }
+.footer__bottom span { max-width: 100%; overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------
    Responsive
@@ -2364,6 +2377,7 @@ body.menu-open .mobile-menu {
   color: var(--bg);
   padding-top: var(--header-h);
   overflow: hidden;
+  min-height: 100vh;
   min-height: 100svh;
 }
 .about-hero__inner {

@@ -169,7 +169,7 @@ body.menu-open .site-header {
 /* ---------- Header ---------- */
 .site-header { color: var(--on-dark); }
 .site-header__inner { position: relative; z-index: 130; }
-.mobile-menu { background: var(--dark); color: var(--on-dark); height: 100svh; bottom: auto; }
+.mobile-menu { background: var(--dark); color: var(--on-dark); height: 100vh; height: 100svh; bottom: auto; }
 .site-header.is-solid { background: rgba(249, 249, 251, 0.92); color: var(--ink); }
 .nav a { color: rgba(255, 255, 255, 0.64); }
 .site-header.is-solid .nav a { color: var(--muted); }
@@ -1008,6 +1008,7 @@ body.menu-open .site-header {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 .analyze-form label {

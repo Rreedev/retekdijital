@@ -9,6 +9,10 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
   var pad = function (n) { return String(n).padStart(2, "0"); };
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var viewportWidth = function () {
+    var visual = window.visualViewport ? Math.round(window.visualViewport.width) : 0;
+    return Math.max(window.innerWidth || 0, d.documentElement.clientWidth || 0, visual, 0);
+  };
 
   function showAll() {
     $$("[data-split], [data-reveal]").forEach(function (el) { el.classList.add("is-in"); });
@@ -23,7 +27,7 @@
   var ST = window.ScrollTrigger;
   gsap.registerPlugin(ST);
   gsap.config({ force3D: true });
-  ST.config({ ignoreMobileResize: true });
+  ST.config({ ignoreMobileResize: false });
 
   /* -------------------------------------------------------
      Smooth scroll
@@ -255,7 +259,7 @@
       tickerGroupW = tickerGroup.getBoundingClientRect().width;
       if (!tickerGroupW) return;
 
-      var copies = Math.ceil((window.innerWidth + tickerGroupW) / tickerGroupW) + 1;
+      var copies = Math.ceil((viewportWidth() + tickerGroupW) / tickerGroupW) + 1;
       for (var i = 1; i < copies; i += 1) {
         var clone = tickerGroup.cloneNode(true);
         clone.removeAttribute("id");
@@ -285,10 +289,12 @@
 
     buildTicker();
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(buildTicker);
-    window.addEventListener("resize", function () {
+    var scheduleTicker = function () {
       window.clearTimeout(tickerResizeTimer);
       tickerResizeTimer = window.setTimeout(buildTicker, 180);
-    });
+    };
+    window.addEventListener("resize", scheduleTicker);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleTicker);
   }
 
   /* -------------------------------------------------------
@@ -319,14 +325,6 @@
   if (rail && railTrack && railGroup) {
     rail.classList.add("is-marquee");
 
-    var railClone = railGroup.cloneNode(true);
-    railClone.removeAttribute("id");
-    railClone.setAttribute("aria-hidden", "true");
-    Array.prototype.forEach.call(railClone.querySelectorAll("a, button"), function (el) {
-      el.setAttribute("tabindex", "-1");
-    });
-    railTrack.appendChild(railClone);
-
     var railPause = $("#railPause");
     var railX = 0;
     var railSkew = 0;
@@ -334,11 +332,36 @@
     var railHover = false;
     var railUserPaused = false;
     var railVisible = true;
+    var railResizeTimer = null;
 
-    var measureRail = function () { railGroupW = railGroup.getBoundingClientRect().width; };
-    measureRail();
-    window.addEventListener("resize", measureRail);
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(measureRail);
+    var buildRail = function () {
+      $$(".rail__group", railTrack).forEach(function (group, index) {
+        if (index > 0) group.remove();
+      });
+      railGroupW = railGroup.getBoundingClientRect().width;
+      if (!railGroupW) return;
+
+      var copies = Math.ceil((viewportWidth() + railGroupW) / railGroupW) + 1;
+      for (var i = 1; i < copies; i += 1) {
+        var clone = railGroup.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.setAttribute("aria-hidden", "true");
+        Array.prototype.forEach.call(clone.querySelectorAll("a, button"), function (el) {
+          el.setAttribute("tabindex", "-1");
+        });
+        railTrack.appendChild(clone);
+      }
+      railX = 0;
+    };
+
+    buildRail();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(buildRail);
+    var scheduleRail = function () {
+      window.clearTimeout(railResizeTimer);
+      railResizeTimer = window.setTimeout(buildRail, 180);
+    };
+    window.addEventListener("resize", scheduleRail);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleRail);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         railVisible = entries[0].isIntersecting;
@@ -482,5 +505,14 @@
       ST.refresh();
     });
   }
+
+  var stResizeTimer = null;
+  var refreshST = function () {
+    window.clearTimeout(stResizeTimer);
+    stResizeTimer = window.setTimeout(function () { ST.refresh(); }, 180);
+  };
+  window.addEventListener("resize", refreshST);
+  window.addEventListener("orientationchange", refreshST);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", refreshST);
   window.addEventListener("load", function () { ST.refresh(); });
 })();
