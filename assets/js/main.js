@@ -1,4 +1,4 @@
-/* Retek — interactions */
+﻿/* Retek — interactions */
 (function () {
   "use strict";
 
@@ -916,11 +916,11 @@
   });
 
   /* -------------------------------------------------------
-     Instagram tab: entrance prompt, retires at benefits
+     Instagram tab: entrance prompt, retires at "Neden Retek"
      ------------------------------------------------------- */
   var igFloat = $("#igFloat");
-  var benefits = $("#faydalar");
-  if (igFloat && benefits) {
+  var retekSection = $("#neden-biz");
+  if (igFloat && retekSection) {
     var igRetired = false;
     var retireInstagram = function () {
       if (igRetired) return;
@@ -931,7 +931,7 @@
       window.removeEventListener("scroll", onIgScroll);
     };
     var onIgScroll = function () {
-      if (benefits.getBoundingClientRect().top < window.innerHeight * 0.9) retireInstagram();
+      if (retekSection.getBoundingClientRect().top < window.innerHeight * 0.92) retireInstagram();
     };
     window.addEventListener("scroll", onIgScroll, { passive: true });
     onIgScroll();
@@ -940,7 +940,7 @@
       var igObserver = new IntersectionObserver(function (entries) {
         if (entries.some(function (entry) { return entry.isIntersecting; })) retireInstagram();
       }, { threshold: 0.05, rootMargin: "0px 0px -8% 0px" });
-      igObserver.observe(benefits);
+      igObserver.observe(retekSection);
     }
   }
 
@@ -969,3 +969,4 @@
     });
   }
 })();
+

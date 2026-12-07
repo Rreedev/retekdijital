@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Retek — Lime / Ink theme
    Accent #CCFF00 · Dark #121212 · Light #F9F9FB
    Type: Syne (display) + Manrope (body)
@@ -1488,7 +1488,9 @@ body.menu-open .site-header {
   color: var(--on-dark);
   text-decoration: none;
   transform: translateY(-50%);
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease), opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  transform-origin: left center;
+  will-change: transform, opacity;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease), opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
 .ig-float:hover,
@@ -1516,7 +1518,8 @@ body.menu-open .site-header {
 }
 .ig-float.is-hidden {
   opacity: 0;
-  transform: translate(-18px, -50%);
+  transform: translate(-58px, -50%) scale(0.96);
+  filter: blur(1.5px);
   pointer-events: none;
 }
 
@@ -1526,3 +1529,4 @@ body.menu-open .site-header {
 @media (prefers-reduced-motion: reduce) {
   .ig-float { transition: none; }
 }
+
