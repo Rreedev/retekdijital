@@ -39,10 +39,10 @@ h1, h2, h3, h4 {
 .h2 {
   font-family: var(--display);
   font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 0.95;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
   text-transform: uppercase;
-  font-size: clamp(36px, 4.6vw, 66px);
+  font-size: clamp(36px, 4.4vw, 63px);
 }
 
 .hero__title,
@@ -362,11 +362,11 @@ body.menu-open .site-header {
 }
 
 .benefits__head {
-  grid-template-columns: 1.35fr 0.65fr;
+  grid-template-columns: 1.5fr 0.5fr;
 }
 .benefits__head .h2 {
   max-width: 100%;
-  font-size: clamp(34px, 4vw, 54px);
+  font-size: clamp(34px, 3.8vw, 53px);
 }
 
 @media (max-width: 1000px) {
@@ -374,7 +374,7 @@ body.menu-open .site-header {
     grid-template-columns: 1fr;
     gap: 22px;
   }
-  .benefits__head .h2 { font-size: clamp(34px, 6vw, 54px); }
+  .benefits__head .h2 { font-size: clamp(32px, 5.5vw, 50px); }
 }
 
 @media (max-width: 560px) {
@@ -384,10 +384,16 @@ body.menu-open .site-header {
     font-size: clamp(30px, 8.6vw, 40px);
     letter-spacing: -0.02em;
   }
+  .benefits__head .h2 { font-size: clamp(28px, 7.6vw, 38px); }
   .hero__title {
     font-size: clamp(29px, 8vw, 40px);
     line-height: 0.94;
   }
+}
+
+@media (max-width: 360px) {
+  .benefits__head .h2 { font-size: clamp(24px, 7.4vw, 27px); }
+  .config__head .h2 { font-size: clamp(28px, 8.4vw, 32px); }
 }
 
 
