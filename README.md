@@ -15,7 +15,7 @@ Retek için hazırlanmış, iki sayfalık kurumsal web sitesi. GSAP + ScrollTrig
 - **Paketler:** Paketler solda; bir paketin üzerine gelindiğinde sağdaki koyu panelde açıklama ve kapsam açılır.
 - **Paketini kendin yap:** Site türü, sayfa sayısı, ekstralar ve alan adı seçimleriyle canlı fiyat hesabı. Alan adı paketlere dahil değildir. Uzantısız yazımda `.com`, `.com.tr`, `.tr`, `.net` fiyatlarıyla önerilir; maliyet/orijinal fiyat gösterilmez. Klasik `.com` 860 ₺’dir.
 - **Referanslar:** `rree.site`, `senparke.com.tr`, `matekgrup.com` ve `senparke.com.tr/tahasenyapi/` için görselli, düzenlenebilir referans kartları.
-- **Ücretsiz SEO & GEO analizi:** `/analiz` sayfası; teknik SEO ve GEO sinyallerini puanlar, DeepSeek yorumunu sunucu tarafında ekler.
+- **Ücretsiz SEO & GEO analizi:** `/analiz` sayfası; teknik SEO ve GEO sinyallerini puanlar, Gemini yorumunu sunucu tarafında ekler.
 - **Yönetici paneli:** `/admin` üzerinden referanslar ve seçili metinler düzenlenir; içerik Cloudflare KV’de saklanır.
 - **Logo:** Yüklenen RETEK logosundan üretilen açık/koyu wordmark ve “illüzyon R” filigranı.
 - **Süreç:** Kaydırdıkça ilerleyen dört adımlı zaman çizelgesi.
@@ -91,7 +91,7 @@ Cloudflare ortamını yerelde denemek için:
 npm run pages:dev
 ```
 
-Yerel fonksiyonlar `.dev.vars` dosyasındaki `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` ve varsa `DEEPSEEK_API_KEY` değerlerini kullanır. `.dev.vars` git’e eklenmez.
+Yerel fonksiyonlar `.dev.vars` dosyasındaki `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` ve varsa `GEMINI_API_KEY` değerlerini kullanır. `.dev.vars` git’e eklenmez.
 
 ### Yönetici paneli
 
@@ -106,13 +106,13 @@ Yerel fonksiyonlar `.dev.vars` dosyasındaki `ADMIN_PASSWORD`, `ADMIN_SESSION_SE
 - Adres: `/analiz`
 - API: `POST /api/analyze`
 - Deterministik kontroller: title, meta, H1/H2, canonical, schema, sitemap, HTTPS/HSTS, görsel alt metinleri, AI tarayıcı erişimi, `llms.txt`, E-E-A-T ve içerik derinliği.
-- DeepSeek: `DEEPSEEK_API_KEY` tanımlıysa yorum ve öncelik listesi üretir; anahtar tarayıcıya gitmez.
+- Gemini: `GEMINI_API_KEY` tanımlıysa yorum ve öncelik listesi üretir; anahtar tarayıcıya gitmez.
 - Güvenlik: IP başına saatte 2 / günde 5 analiz, saatte global 20 ve günde 50 analiz, 12 saat sonuç önbelleği, aynı URL için kilit, honeypot, aynı origin kontrolü, URL/SSRF doğrulaması ve 320 KB HTML limiti. Önbellekten dönen sonuçlar kotayı tüketmez.
 
-DeepSeek anahtarını eklemek için:
+Gemini anahtarını eklemek için:
 
 ```bash
-npx wrangler pages secret put DEEPSEEK_API_KEY --project-name retekdijital-preview
+npx wrangler pages secret put GEMINI_API_KEY --project-name retekdijital-preview
 ```
 
 Site kendi SEO/GEO puanını yerelde ölçmek için:

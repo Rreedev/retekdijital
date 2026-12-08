@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
   const kv = env.RETEK_CONTENT;
 
   /* Cached results are free: return them before spending rate-limit budget
-     or a DeepSeek call. */
+     or a Gemini call. */
   let cacheKey = "";
   let lockKey = "";
   if (kv) {
@@ -59,7 +59,7 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  /* Only uncached analyses consume the protected DeepSeek budget. */
+  /* Only uncached analyses consume the protected AI budget. */
   const perHour = await rateLimit(kv, "analyze:hour:" + ip, 2, 3600);
   if (!perHour.allowed) {
     return json(
